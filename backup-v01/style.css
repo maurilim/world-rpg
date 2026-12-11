@@ -1,0 +1,79 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #181b18;
+    color: #ddd;
+    font-family: Arial, sans-serif;
+}
+header {
+    padding: 16px;
+    text-align: center;
+    background: #292c26;
+    color: #d8bd79;
+    font-size: 24px;
+    letter-spacing: 5px;
+    font-weight: bold;
+}
+#layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+}
+#game {
+    width: 760px;
+    max-width: 100%;
+    aspect-ratio: 760 / 560;
+}
+#game canvas {
+    display: block;
+    max-width: 100%;
+}
+aside {
+    width: 200px;
+    background: #252922;
+    padding: 15px;
+    border: 2px solid #484d40;
+}
+h3 {
+    color: #d8bd79;
+    font-size: 15px;
+}
+.bar {
+    height: 12px;
+    border: 1px solid #777;
+}
+.hp { background: #a82e2e; }
+.mana { background: #315db8; }
+.inventory {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+.inventory span {
+    height: 43px;
+    background: #171a16;
+    border: 1px solid #555;
+}
+.controls {
+    text-align: center;
+}
+button {
+    width: 45px;
+    height: 45px;
+    margin: 2px;
+    background: #444b3c;
+    color: white;
+    border: 1px solid #777;
+    font-size: 22px;
+    touch-action: manipulation;
+}
+footer {
+    text-align: center;
+    padding: 12px;
+    color: #aaa;
+    font-size: 13px;
+}

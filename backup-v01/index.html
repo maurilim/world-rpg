@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World RPG</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>WORLD RPG</header>
+
+<div id="layout">
+    <div id="game"></div>
+    <aside>
+        <p id="online">Conectando...</p><h3>Personagem</h3>
+        <p id="level">Level: 1</p><p id="xp">XP: 0 / 50</p><p id="gold">Gold: 0</p>
+        <p id="hp">Vida: 150 / 150</p>
+        <div class="bar hp"></div>
+        <p>Mana: 50 / 50</p>
+        <div class="bar mana"></div>
+        <p id="target">Alvo: nenhum</p><p id="notice"></p><h3>Inventário</h3>
+        <div class="inventory">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <h3>Movimentação</h3>
+        <div class="controls">
+            <button data-dir="up">↑</button>
+            <div>
+                <button data-dir="left">←</button>
+                <button data-dir="down">↓</button>
+                <button data-dir="right">→</button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<footer>Use WASD, setas ou os controles da tela.</footer>
+
+<script src="/phaser/phaser.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

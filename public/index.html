@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World RPG</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+ <strong>WORLD RPG</strong>
+ <span id="online">Conectando...</span>
+ <small>VERSION 0.2</small>
+</header>
+
+<div id="layout">
+
+ <aside id="leftPanel">
+
+  <section>
+   <h3>Minimapa</h3>
+   <canvas id="minimap" width="180" height="180"></canvas>
+   <p id="position">X: 40 Y: 40</p>
+   <p id="zone">Protection Zone</p>
+  </section>
+
+  <section>
+   <h3>Personagem</h3>
+   <div id="name">Player</div>
+   <div id="className">Knight</div>
+   <p id="level">Level: 1</p>
+   <p id="xp">XP: 0 / 50</p>
+   <div class="meter">
+    <div id="hpBar" class="health"></div>
+    <span id="hpText">180 / 180</span>
+   </div>
+   <div class="meter">
+    <div id="manaBar" class="mana"></div>
+    <span id="manaText">50 / 50</span>
+   </div>
+   <p id="gold">Gold: 20</p>
+   <p id="skull">Skull: nenhum</p>
+  </section>
+
+  <section>
+   <h3>Skills</h3>
+   <div id="skills"></div>
+  </section>
+
+  <section>
+   <h3>Battle List</h3>
+   <div id="battle"></div>
+  </section>
+
+ </aside>
+
+ <main>
+
+  <div id="game"></div>
+
+  <div id="actions">
+   <button id="follow">Follow</button>
+   <button data-action="spell" data-value="heal">
+    Cura
+   </button>
+   <button data-action="spell" data-value="fire">
+    Fogo
+   </button>
+   <button data-action="potion" data-value="Health">
+    HP Potion
+   </button>
+   <button data-action="potion" data-value="Mana">
+    Mana Potion
+   </button>
+  </div>
+
+  <div id="notice">Bem-vindo ao World RPG!</div>
+
+  <div id="chatBox">
+   <h3>Chat Global</h3>
+   <div id="messages"></div>
+   <form id="chatForm">
+    <input id="chatInput" maxlength="180"
+     placeholder="Digite sua mensagem..."
+     autocomplete="off">
+    <button>Enviar</button>
+   </form>
+  </div>
+
+ </main>
+
+ <aside id="rightPanel">
+
+  <section>
+   <h3>Equipamentos</h3>
+   <div id="equipment"></div>
+  </section>
+
+  <section>
+   <h3>Backpack</h3>
+   <div id="inventory"></div>
+  </section>
+
+  <section>
+   <h3>Movimentacao</h3>
+   <div id="controls">
+    <button data-dx="-1" data-dy="-1">↖</button>
+    <button data-dx="0" data-dy="-1">↑</button>
+    <button data-dx="1" data-dy="-1">↗</button>
+    <button data-dx="-1" data-dy="0">←</button>
+    <button disabled>•</button>
+    <button data-dx="1" data-dy="0">→</button>
+    <button data-dx="-1" data-dy="1">↙</button>
+    <button data-dx="0" data-dy="1">↓</button>
+    <button data-dx="1" data-dy="1">↘</button>
+   </div>
+  </section>
+
+  <section>
+   <h3>Merchant</h3>
+   <small>Comercio na Protection Zone</small>
+   <div id="shop"></div>
+  </section>
+
+ </aside>
+
+</div>
+
+<div id="classModal">
+ <div class="modalContent">
+  <h2>Escolha sua vocacao</h2>
+  <p>Comece sua aventura!</p>
+  <div class="classGrid">
+
+   <button data-class="Knight">
+    <strong>⚔️ Knight</strong>
+    <small>180 HP | 50 Mana</small>
+    <small>Combate corpo a corpo</small>
+   </button>
+
+   <button data-class="Paladin">
+    <strong>🏹 Paladin</strong>
+    <small>150 HP | 80 Mana</small>
+    <small>Combate a distancia</small>
+   </button>
+
+   <button data-class="Sorcerer">
+    <strong>🔥 Sorcerer</strong>
+    <small>110 HP | 150 Mana</small>
+    <small>Magias ofensivas</small>
+   </button>
+
+   <button data-class="Druid">
+    <strong>🌿 Druid</strong>
+    <small>120 HP | 140 Mana</small>
+    <small>Magias e suporte</small>
+   </button>
+
+  </div>
+ </div>
+</div>
+
+<script src="/phaser/phaser.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

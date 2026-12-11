@@ -1,0 +1,328 @@
+*{box-sizing:border-box}
+
+:root{
+ --gold:#d5bd83;
+ --panel:#292c26;
+ --border:#505548;
+ --dark:#181b17;
+}
+
+body{
+ margin:0;
+ background:var(--dark);
+ color:#ddd;
+ font:13px Arial,sans-serif;
+}
+
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:12px 18px;
+ background:#22251f;
+ border-bottom:2px solid var(--border);
+}
+
+header strong{
+ color:var(--gold);
+ font-size:23px;
+ letter-spacing:4px;
+}
+
+#online{color:#9ed68c}
+
+header small{color:#999}
+
+#layout{
+ display:grid;
+ grid-template-columns:190px minmax(0,1fr) 210px;
+ gap:8px;
+ padding:8px;
+ max-width:1600px;
+ margin:auto;
+}
+
+aside,main{min-width:0}
+
+section{
+ background:var(--panel);
+ border:1px solid var(--border);
+ margin-bottom:7px;
+ padding:9px;
+}
+
+h3{
+ color:var(--gold);
+ font-size:13px;
+ margin:0 0 9px;
+ padding-bottom:6px;
+ border-bottom:1px solid var(--border);
+}
+
+p{margin:7px 0}
+
+#game{
+ width:100%;
+ aspect-ratio:760/560;
+ background:#111;
+ border:2px solid var(--border);
+ overflow:hidden;
+ touch-action:none;
+}
+
+#game canvas{
+ display:block;
+ max-width:100%;
+}
+
+#minimap{
+ width:100%;
+ background:#111;
+ border:1px solid #777;
+ image-rendering:pixelated;
+}
+
+#zone{color:#8bd781}
+
+.meter{
+ position:relative;
+ height:19px;
+ background:#111;
+ border:1px solid #666;
+ margin:6px 0;
+ overflow:hidden;
+}
+
+.meter div{
+ height:100%;
+ width:100%;
+ transition:width .2s;
+}
+
+.meter span{
+ position:absolute;
+ inset:0;
+ text-align:center;
+ line-height:17px;
+ font-size:11px;
+ color:white;
+ text-shadow:1px 1px #000;
+}
+
+.health{background:#a52c2c}
+.mana{background:#315cb5}
+
+#gold{
+ color:#f0d26c;
+ font-weight:bold;
+}
+
+button{
+ background:linear-gradient(#494e40,#30342b);
+ color:#eee;
+ border:1px solid #747965;
+ border-radius:3px;
+ padding:8px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+
+button:active{
+ background:#6b7858;
+}
+
+button:disabled{
+ opacity:.35;
+}
+
+#actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ padding:8px 0;
+}
+
+#actions button{
+ flex:1;
+ min-height:38px;
+}
+
+#notice{
+ min-height:28px;
+ color:#e8d19b;
+ padding:7px;
+ background:#23271f;
+}
+
+#equipment,#inventory{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:5px;
+}
+
+.slot{
+ min-height:54px;
+ background:#171a16;
+ border:1px solid #626755;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ font-size:11px;
+ padding:5px;
+}
+
+.slot strong{
+ font-size:22px;
+}
+
+.slot small{
+ color:#bdb9a8;
+}
+
+#controls{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:4px;
+}
+
+#controls button{
+ height:42px;
+ font-size:22px;
+}
+
+#battle{
+ max-height:200px;
+ overflow:auto;
+}
+
+.battleRow{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:3px 0;
+ font-size:12px;
+}
+
+.selected{
+ border:1px solid #f34c4c!important;
+ background:#592d2d!important;
+}
+
+#shop{
+ max-height:240px;
+ overflow:auto;
+ margin-top:8px;
+}
+
+.shopRow{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:3px;
+ margin:5px 0;
+ font-size:11px;
+}
+
+.shopRow button{
+ padding:5px;
+ font-size:10px;
+}
+
+#chatBox{
+ margin-top:8px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ padding:8px;
+}
+
+#messages{
+ height:110px;
+ overflow:auto;
+ font-size:12px;
+ line-height:1.5;
+}
+
+#chatForm{
+ display:flex;
+ gap:5px;
+ margin-top:6px;
+}
+
+input{
+ min-width:0;
+ flex:1;
+ background:#161914;
+ color:white;
+ border:1px solid #626755;
+ padding:9px;
+ font-size:16px;
+}
+
+#classModal{
+ position:fixed;
+ inset:0;
+ background:#000c;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ z-index:100;
+ padding:15px;
+}
+
+.modalContent{
+ background:#292e25;
+ border:2px solid #a58b54;
+ padding:24px;
+ width:500px;
+ max-width:100%;
+ text-align:center;
+}
+
+.modalContent h2{
+ color:var(--gold);
+}
+
+.classGrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.classGrid button{
+ padding:18px 5px;
+}
+
+.classGrid strong{
+ display:block;
+ font-size:17px;
+ margin-bottom:8px;
+}
+
+.classGrid small{
+ display:block;
+ margin:4px 0;
+}
+
+@media(max-width:900px){
+ #layout{
+  grid-template-columns:145px minmax(0,1fr) 160px;
+  gap:5px;
+  padding:5px;
+ }
+ section{padding:6px}
+}
+
+@media(max-width:650px){
+ #layout{
+  grid-template-columns:1fr 1fr;
+ }
+ main{
+  grid-column:1/-1;
+  grid-row:1;
+ }
+ #leftPanel{grid-column:1}
+ #rightPanel{grid-column:2}
+ header strong{font-size:16px}
+}
