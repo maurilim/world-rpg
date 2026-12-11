@@ -12,7 +12,7 @@ const P = Object.create(null);
 const M = Object.create(null);
 const C = Object.create(null);
 let seq = 0;
-const N = 80;
+const {N,safe,tile,blocked} = require('./public/world-map.js');
 
 const items = {
  Sword:{slot:'weapon',atk:7,price:25},
@@ -40,18 +40,6 @@ const types = {
  Dragon:[250,100,30,40]
 };
 
-const safe = (x,y) =>
- x>=35 && x<=45 && y>=35 && y<=45;
-
-function tile(x,y){
- if(safe(x,y)||x===40||y===40)return 1;
- if((x-58)**2+(y-25)**2<60)return 2;
- return (x*13+y*17)%13===0?3:0;
-}
-
-const blocked = (x,y) =>
- x<0||y<0||x>=N||y>=N||tile(x,y)>=2;
-
 const dist = (a,b) =>
  Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 
@@ -64,18 +52,41 @@ function spawn(name,x,y){
  M[id]={id,name,x,y,hx:x,hy:y,hp:t[0],maxHp:t[0]};
 }
 
-for(let i=0;i<40;i++){
- spawn(
- Object.keys(types)[Math.min(3,Math.floor(i/12))],
- roll(5,74),roll(5,74)
- );
+
+const regions = [
+ {name:'Rat',count:45,x1:112,y1:90,x2:145,y2:120},
+ {name:'Rat',count:25,x1:90,y1:112,x2:110,y2:135},
+ {name:'Orc',count:60,x1:40,y1:65,x2:85,y2:135},
+ {name:'Skeleton',count:55,x1:75,y1:140,x2:140,y2:185},
+ {name:'Dragon',count:30,x1:65,y1:10,x2:145,y2:55}
+];
+
+for(const r of regions){
+ let count=0;
+ let attempts=0;
+
+ while(count<r.count && attempts<r.count*20){
+  attempts++;
+
+  const x=roll(r.x1,r.x2);
+  const y=roll(r.y1,r.y2);
+
+  if(blocked(x,y)||safe(x,y))continue;
+
+  if(Object.values(M).some(m=>m.x===x&&m.y===y))
+   continue;
+
+  spawn(r.name,x,y);
+  count++;
+ }
 }
 
-spawn('Rat',47,40);
-spawn('Rat',33,40);
-spawn('Orc',52,40);
-spawn('Skeleton',40,53);
-spawn('Dragon',40,65);
+spawn('Rat',113,100);
+spawn('Rat',116,100);
+spawn('Rat',100,114);
+spawn('Orc',85,100);
+spawn('Skeleton',100,145);
+spawn('Dragon',100,45);
 
 function notice(p,msg){
  io.to(p.id).emit('notice',msg);
@@ -119,8 +130,8 @@ function hurt(t,d){
 }
 
 function respawn(p){
- p.x=40;
- p.y=40;
+ p.x=100;
+ p.y=100;
  p.hp=p.maxHp;
  p.mana=p.maxMana;
  p.xp=Math.floor(p.xp*.9);
@@ -213,7 +224,7 @@ io.on('connection',socket=>{
   id:socket.id,
   name:'Player '+(++seq),
   cls:'Knight',
-  x:40,y:40,
+  x:100,y:100,
   hp:180,maxHp:180,
   mana:50,maxMana:50,
   level:1,xp:0,gold:20,
@@ -507,5 +518,5 @@ setInterval(()=>{
 const PORT=process.env.PORT||3000;
 
 server.listen(PORT,'0.0.0.0',()=>{
- console.log('WORLD RPG V0.2 - PORTA '+PORT);
+ console.log('WORLD RPG V0.3 - PORTA '+PORT);
 });

@@ -1,5 +1,5 @@
 const TILE=32;
-const N=80;
+const N=WorldMap.N;
 const $=id=>document.getElementById(id);
 
 let socket;
@@ -26,14 +26,9 @@ const icons={
  Mana:'💧'
 };
 
-const safe=(x,y)=>
- x>=35&&x<=45&&y>=35&&y<=45;
 
-function tile(x,y){
- if(safe(x,y)||x===40||y===40)return 1;
- if((x-58)**2+(y-25)**2<60)return 2;
- return (x*13+y*17)%13===0?3:0;
-}
+const safe=WorldMap.safe;
+const tile=WorldMap.tile;
 
 const config={
  type:Phaser.AUTO,
@@ -54,78 +49,14 @@ new Phaser.Game(config);
 function create(){
  scene=this;
 
- const map=this.add.graphics();
 
- for(let y=0;y<N;y++){
-  for(let x=0;x<N;x++){
-
-   let a=x*TILE,b=y*TILE;
-   let t=tile(x,y);
-
-   if(t===1){
-    map.fillStyle(
-     safe(x,y)?0x92958b:0xa18a5c
-    );
-    map.fillRect(a,b,32,32);
-
-    if(safe(x,y)){
-     map.lineStyle(1,0x74776e);
-     map.strokeRect(a,b,32,32);
-    }
-
-   }else if(t===2){
-
-    map.fillStyle(0x286b92);
-    map.fillRect(a,b,32,32);
-    map.lineStyle(1,0x69a9c1);
-    map.lineBetween(a+5,b+12,a+23,b+12);
-
-   }else{
-
-    const colors=[
-     0x426b30,0x456e32,0x3e652e
-    ];
-
-    map.fillStyle(colors[(x+y)%3]);
-    map.fillRect(a,b,32,32);
-
-    map.fillStyle(0x6c8b45);
-    map.fillRect(a+7,b+18,3,5);
-
-    if(t===3){
-     map.fillStyle(0x62452b);
-     map.fillRect(a+13,b+17,6,14);
-     map.fillStyle(0x244b23);
-     map.fillCircle(a+16,b+12,14);
-     map.fillStyle(0x397336);
-     map.fillCircle(a+13,b+9,10);
-    }
-   }
-  }
- }
-
- const labels=[
-  [40,37,'WORLD CITY'],
-  [40,40,'TEMPLE'],
-  [43,43,'MERCHANT'],
-  [48,40,'HUNTING AREA'],
-  [40,58,'DANGER ZONE']
- ];
-
- labels.forEach(([x,y,name])=>{
-  this.add.text(x*32+16,y*32+16,name,{
-   fontSize:'12px',
-   color:'#ffe0a0',
-   stroke:'#222',
-   strokeThickness:3
-  }).setOrigin(.5);
- });
+ drawTerrain(this);
 
  this.cameras.main.setBounds(
   0,0,N*TILE,N*TILE
  );
 
- this.cameras.main.centerOn(1296,1296);
+ this.cameras.main.centerOn(3216,3216);
 
  cursors=this.input.keyboard.createCursorKeys();
  keys=this.input.keyboard.addKeys('W,A,S,D');
@@ -606,26 +537,41 @@ function renderBattle(){
  }
 }
 
+
+let minimapBase=null;
+
 function renderMinimap(){
 
  const canvas=$('minimap');
  const ctx=canvas.getContext('2d');
  const size=canvas.width/N;
 
- const colors=[
-  '#426b30','#a18a5c','#286b92','#244b23'
- ];
+ if(!minimapBase){
 
- for(let y=0;y<N;y++){
-  for(let x=0;x<N;x++){
-   ctx.fillStyle=colors[tile(x,y)];
-   ctx.fillRect(x*size,y*size,size+.2,size+.2);
+  minimapBase=document.createElement('canvas');
+  minimapBase.width=canvas.width;
+  minimapBase.height=canvas.height;
+
+  const bg=minimapBase.getContext('2d');
+
+  const colors=[
+   '#52763b','#a18a5c','#286b92',
+   '#244b23','#954b35','#777777','#aaaaaa'
+  ];
+
+  for(let y=0;y<N;y++){
+   for(let x=0;x<N;x++){
+    bg.fillStyle=colors[tile(x,y)];
+    bg.fillRect(x*size,y*size,size+.2,size+.2);
+   }
   }
  }
 
+ ctx.drawImage(minimapBase,0,0);
+
  for(const p of world.monsters){
   ctx.fillStyle='#ff4444';
-  ctx.fillRect(p.x*size,p.y*size,3,3);
+  ctx.fillRect(p.x*size,p.y*size,2,2);
  }
 
  for(const p of world.players){
