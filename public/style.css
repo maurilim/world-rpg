@@ -326,3 +326,398 @@ input{
  #rightPanel{grid-column:2}
  header strong{font-size:16px}
 }
+
+@media(min-width:900px){
+
+ body{
+  overflow:hidden;
+ }
+
+ header{
+  height:44px;
+  padding:6px 14px;
+ }
+
+ #layout{
+  height:calc(100dvh - 44px);
+  grid-template-columns:165px minmax(0,1fr) 180px;
+ }
+
+ aside{
+  overflow-y:auto;
+  scrollbar-width:thin;
+ }
+
+ main{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+ }
+
+ #game{
+  flex:1;
+  min-height:0;
+  aspect-ratio:auto;
+ }
+
+ #chatBox{
+  flex-shrink:0;
+ }
+
+ #messages{
+  height:65px;
+ }
+
+ #actions button{
+  min-height:32px;
+  padding:5px;
+ }
+
+ #minimap{
+  max-height:145px;
+  object-fit:contain;
+ }
+
+ section{
+  padding:6px;
+  margin-bottom:5px;
+ }
+
+ .slot{
+  min-height:44px;
+ }
+
+ #controls button{
+  height:33px;
+ }
+
+}
+
+
+@media(min-width:900px){
+
+ body{
+  overflow:hidden;
+ }
+
+ header{
+  height:44px;
+  padding:6px 14px;
+ }
+
+ #layout{
+  height:calc(100dvh - 44px);
+  grid-template-columns:165px minmax(0,1fr) 180px;
+ }
+
+ aside{
+  overflow-y:auto;
+  scrollbar-width:thin;
+ }
+
+ main{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+ }
+
+ #game{
+  flex:1;
+  min-height:0;
+  aspect-ratio:auto;
+ }
+
+ #chatBox{
+  flex-shrink:0;
+ }
+
+ #messages{
+  height:65px;
+ }
+
+ #actions button{
+  min-height:32px;
+  padding:5px;
+ }
+
+ #minimap{
+  max-height:145px;
+  object-fit:contain;
+ }
+
+ section{
+  padding:6px;
+  margin-bottom:5px;
+ }
+
+ .slot{
+  min-height:44px;
+ }
+
+ #controls button{
+  height:33px;
+ }
+
+}
+
+
+
+/* WORLD RPG INTERFACE V0.8 */
+
+*{
+ box-sizing:border-box;
+}
+
+html,body{
+ width:100%;
+ height:100%;
+ margin:0;
+ overflow:hidden;
+}
+
+header{
+ height:40px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding:4px 12px;
+}
+
+header strong{
+ font-size:18px;
+ letter-spacing:2px;
+}
+
+#gameMenu{
+ display:flex;
+ gap:4px;
+}
+
+#gameMenu button{
+ padding:4px 9px;
+ font-size:11px;
+ min-height:27px;
+}
+
+#layout{
+ display:grid;
+ grid-template-columns:145px minmax(0,1fr) 165px;
+ grid-template-rows:minmax(0,1fr);
+ height:calc(100dvh - 40px);
+ width:100%;
+ max-width:none;
+ padding:4px;
+ gap:4px;
+ margin:0;
+}
+
+#layout.hideLeft{
+ grid-template-columns:0 minmax(0,1fr) 165px;
+}
+
+#layout.hideRight{
+ grid-template-columns:145px minmax(0,1fr) 0;
+}
+
+#layout.hideLeft.hideRight{
+ grid-template-columns:0 minmax(0,1fr) 0;
+}
+
+#leftPanel{
+ grid-column:1;
+ grid-row:1;
+}
+
+#rightPanel{
+ grid-column:3;
+ grid-row:1;
+}
+
+aside{
+ min-height:0;
+ overflow-y:auto;
+ scrollbar-width:thin;
+}
+
+.panelHidden{
+ visibility:hidden;
+ overflow:hidden;
+}
+
+main{
+ grid-column:2;
+ grid-row:1;
+ display:flex;
+ flex-direction:column;
+ position:relative;
+ min-width:0;
+ min-height:0;
+ overflow:hidden;
+}
+
+#game{
+ flex:1 1 0;
+ width:100%;
+ min-height:0;
+ aspect-ratio:auto;
+ border:1px solid #52594a;
+}
+
+section{
+ padding:6px;
+ margin-bottom:4px;
+}
+
+h3{
+ font-size:11px;
+ margin:0 0 5px;
+ padding-bottom:4px;
+}
+
+p{
+ font-size:11px;
+ margin:4px 0;
+}
+
+#minimap{
+ width:100%;
+ max-height:125px;
+ object-fit:contain;
+}
+
+.meter{
+ height:14px;
+ margin:4px 0;
+}
+
+.meter span{
+ font-size:10px;
+ line-height:12px;
+}
+
+#equipment,#inventory{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:3px;
+}
+
+.slot{
+ min-height:39px;
+ padding:2px;
+}
+
+.slot strong{
+ font-size:17px;
+}
+
+.slot small{
+ font-size:9px;
+ overflow-wrap:anywhere;
+}
+
+#actions{
+ flex-shrink:0;
+ padding:3px 0;
+ gap:3px;
+}
+
+#actions button{
+ min-height:30px;
+ font-size:11px;
+ padding:4px;
+}
+
+#notice{
+ min-height:19px;
+ padding:3px 6px;
+ font-size:10px;
+ flex-shrink:0;
+}
+
+#chatBox{
+ position:absolute;
+ left:8px;
+ bottom:64px;
+ width:300px;
+ max-width:85%;
+ padding:6px;
+ margin:0;
+ background:rgba(20,25,19,.88);
+ z-index:10;
+}
+
+#chatBox h3{
+ cursor:pointer;
+ margin-bottom:3px;
+}
+
+#messages{
+ height:65px;
+ font-size:11px;
+}
+
+#chatForm input{
+ padding:5px;
+ font-size:13px;
+}
+
+#chatForm button{
+ padding:5px;
+ font-size:11px;
+}
+
+.collapsed > :not(h3){
+ display:none!important;
+}
+
+.collapsed h3{
+ border:0;
+ padding:0;
+ margin:0;
+ cursor:pointer;
+}
+
+#battle{
+ max-height:170px;
+}
+
+.battleRow{
+ font-size:10px;
+ padding:5px;
+}
+
+#movementPanel{
+ display:none;
+}
+
+@media(any-pointer:coarse){
+ #movementPanel{
+  display:block;
+ }
+ #controls button{
+  height:34px;
+ }
+}
+
+@media(max-width:750px){
+ header strong{
+  font-size:12px;
+ }
+ header small{
+  display:none;
+ }
+ #gameMenu button{
+  padding:3px 5px;
+  font-size:10px;
+ }
+ #layout{
+  grid-template-columns:110px minmax(0,1fr) 125px;
+ }
+ #layout.hideLeft{
+  grid-template-columns:0 minmax(0,1fr) 125px;
+ }
+ #layout.hideRight{
+  grid-template-columns:110px minmax(0,1fr) 0;
+ }
+}
+

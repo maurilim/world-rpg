@@ -38,16 +38,104 @@ const config={
  pixelArt:true,
  backgroundColor:'#34552b',
  scale:{
-  mode:Phaser.Scale.FIT,
+  mode:Phaser.Scale.RESIZE,
   autoCenter:Phaser.Scale.CENTER_BOTH
  },
- scene:{create,update}
+ scene:{preload,create,update}
 };
 
 new Phaser.Game(config);
 
+
+function preload(){
+ for(const cls of [
+  'knight','paladin','sorcerer','druid'
+ ]){
+  this.load.spritesheet(
+   'char_'+cls,
+   'assets/characters/'+cls+'.png?v=070',
+   {frameWidth:48,frameHeight:48}
+  );
+ }
+
+ for(const name of [
+  'temple',
+  'shop',
+  'house_large',
+  'house_small'
+ ]){
+  this.load.image(
+   'building_'+name,
+   'assets/buildings/'+name+'.png?v=060'
+  );
+ }
+
+ for(const name of [
+  'tree_green',
+  'tree_autumn',
+  'tree_fruit',
+  'tree_pine',
+  'tree_dead'
+ ]){
+  this.load.image(
+   name,
+   'assets/nature/'+name+'.png?v=053'
+  );
+ }
+
+ this.load.setBaseURL('');
+ this.load.setPath('');
+
+ for(let i=0;i<4;i++){
+  this.load.image('grass_'+i,
+   'assets/tilesets/grass_'+i+'.png?v=053');
+  this.load.image('water_'+i,
+   'assets/tilesets/water_'+i+'.png?v=053');
+ }
+
+ for(let i=0;i<3;i++){
+  this.load.image('dirt_'+i,
+   'assets/tilesets/dirt_'+i+'.png?v=053');
+ }
+
+ for(const name of ['stone','wood','sand']){
+  this.load.image(name,
+   'assets/tilesets/'+name+'.png?v=053');
+ }
+}
+
+
 function create(){
+ for(const cls of [
+  'knight','paladin','sorcerer','druid'
+ ]){
+  for(let dir=0;dir<4;dir++){
+
+   this.anims.create({
+    key:cls+'_walk_'+dir,
+    frames:this.anims.generateFrameNumbers(
+     'char_'+cls,{
+      start:dir*5+1,
+      end:dir*5+4
+     }
+    ),
+    frameRate:9,
+    repeat:-1
+   });
+  }
+ }
+
+
+
  scene=this;
+
+ this.cameras.main.setZoom(1.5);
+
+ this.input.on('wheel',(pointer,objects,dx,dy)=>{
+  changeZoom(dy>0?-0.25:0.25);
+ });
+
+
 
 
  drawTerrain(this);
@@ -193,28 +281,59 @@ function drawActor(a,p,kind){
 
  if(kind==='player'){
 
-  const colors={
-   Knight:0x929ca5,
-   Paladin:0x657d39,
-   Sorcerer:0x97464b,
-   Druid:0x497e75
-  };
 
-  g.fillStyle(0x332c27);
-  g.fillRect(-8,10,6,6);
-  g.fillRect(2,10,6,6);
+  const cls=String(p.cls||'Knight').toLowerCase();
+  const key='char_'+cls;
 
-  g.fillStyle(colors[p.cls]||0x929ca5);
-  g.fillRect(-10,-5,20,16);
+  if(!a.sprite){
 
-  g.fillStyle(0xe5b382);
-  g.fillRect(-6,-15,12,11);
+   a.sprite=scene.add.sprite(
+    0,15,key,0
+   );
 
-  g.fillStyle(0x62402a);
-  g.fillRect(-7,-16,14,5);
+   a.sprite.setOrigin(.5,1);
+   a.sprite.setScale(1);
 
-  g.fillStyle(0xd8dce0);
-  g.fillRect(12,-6,3,18);
+   a.c.addAt(a.sprite,0);
+
+   a.direction=0;
+   a.lastX=p.x;
+   a.lastY=p.y;
+   a.walkUntil=0;
+
+   a.name.setY(-47);
+  }
+
+  if(a.sprite.texture.key!==key){
+   a.sprite.stop();
+   a.sprite.setTexture(key);
+  }
+
+  const dx=p.x-a.lastX;
+  const dy=p.y-a.lastY;
+
+  if(dx||dy){
+
+   if(Math.abs(dx)>Math.abs(dy)){
+    a.direction=dx<0?1:2;
+   }else{
+    a.direction=dy<0?3:0;
+   }
+
+   a.walkUntil=Date.now()+220;
+
+   a.sprite.play(
+    cls+'_walk_'+a.direction,true
+   );
+  }
+
+  a.lastX=p.x;
+  a.lastY=p.y;
+
+  if(Date.now()>a.walkUntil){
+   a.sprite.stop();
+   a.sprite.setFrame(a.direction*5);
+  }
 
   if(p.skull){
    g.fillStyle(
@@ -274,7 +393,7 @@ function drawActor(a,p,kind){
  }
 
  g.fillStyle(0x222222);
- g.fillRect(-15,-22,30,4);
+ g.fillRect(-15,kind==='player'?-37:-22,30,4);
 
  let ratio=Math.max(0,p.hp/p.maxHp);
 
@@ -283,7 +402,7 @@ function drawActor(a,p,kind){
   ratio>.25?0xffbb33:0xff3333
  );
 
- g.fillRect(-15,-22,30*ratio,4);
+ g.fillRect(-15,kind==='player'?-37:-22,30*ratio,4);
 
  if(me&&me.target===p.id){
   g.lineStyle(2,0xff2222);
@@ -304,7 +423,13 @@ function renderWorld(){
  for(const [list,kind] of groups){
   for(const p of list){
 
+
+   if(me && p.id!==myId &&
+      (Math.abs(p.x-me.x)>30 ||
+       Math.abs(p.y-me.y)>22))continue;
+
    active.add(p.id);
+ 
 
    let a=actors.get(p.id);
    const x=p.x*TILE+16;
@@ -644,6 +769,16 @@ function bindControls(){
 }
 
 function update(){
+
+ for(const a of actors.values()){
+  if(a.sprite && Date.now()>a.walkUntil){
+   if(a.sprite.anims.isPlaying){
+    a.sprite.stop();
+    a.sprite.setFrame(a.direction*5);
+   }
+  }
+ }
+
 
  if(!socket||!socket.connected||
     !me||!me.chosen)return;

@@ -4,14 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World RPG</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=080">
 </head>
 <body>
 
 <header>
  <strong>WORLD RPG</strong>
  <span id="online">Conectando...</span>
- <small>VERSION 0.3</small>
+ <nav id="gameMenu">
+  <button onclick="togglePanel('leftPanel')">Personagem</button>
+  <button onclick="togglePanel('rightPanel')">Inventario</button>
+  <button onclick="toggleChat()">Chat</button>
+  <button onclick="changeZoom(-0.25)">−</button>
+  <button onclick="changeZoom(0.25)">+</button>
+  <button onclick="toggleFullscreen()">⛶</button>
+ </nav>
+ <small>VERSION 0.8</small>
 </header>
 
 <div id="layout">
@@ -43,8 +51,8 @@
    <p id="skull">Skull: nenhum</p>
   </section>
 
-  <section>
-   <h3>Skills</h3>
+  <section class="collapsed">
+   <h3 onclick="this.parentElement.classList.toggle('collapsed')">Skills ▾</h3>
    <div id="skills"></div>
   </section>
 
@@ -77,8 +85,8 @@
 
   <div id="notice">Bem-vindo ao World RPG!</div>
 
-  <div id="chatBox">
-   <h3>Chat Global</h3>
+  <div id="chatBox" class="collapsed">
+   <h3 onclick="toggleChat()">Chat Global ▾</h3>
    <div id="messages"></div>
    <form id="chatForm">
     <input id="chatInput" maxlength="180"
@@ -102,7 +110,7 @@
    <div id="inventory"></div>
   </section>
 
-  <section>
+  <section id="movementPanel">
    <h3>Movimentacao</h3>
    <div id="controls">
     <button data-dx="-1" data-dy="-1">↖</button>
@@ -117,8 +125,8 @@
    </div>
   </section>
 
-  <section>
-   <h3>Merchant</h3>
+  <section class="collapsed">
+   <h3 onclick="this.parentElement.classList.toggle('collapsed')">Merchant ▾</h3>
    <small>Comercio na Protection Zone</small>
    <div id="shop"></div>
   </section>
@@ -163,8 +171,9 @@
 
 <script src="/phaser/phaser.min.js"></script>
 <script src="/socket.io/socket.io.js"></script>
+<script src="interface.js?v=080"></script>
 <script src="world-map.js"></script>
-<script src="terrain.js"></script>
-<script src="game.js"></script>
+<script src="terrain.js?v=060"></script>
+<script src="game.js?v=080"></script>
 </body>
 </html>
