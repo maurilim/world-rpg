@@ -459,33 +459,18 @@ setInterval(()=>{
   if(t)attack(p,t);
  }
 
+
  for(const m of Object.values(M)){
 
   const targets=Object.values(P)
    .filter(p=>!safe(p.x,p.y)&&
-    dist(p,m)<=6&&
+    dist(p,m)<=1&&
     dist(p,{x:m.hx,y:m.hy})<=12)
    .sort((a,b)=>dist(a,m)-dist(b,m));
 
   const p=targets[0];
 
-  if(!p){
-   if(m.x!==m.hx||m.y!==m.hy)
-    toward(m,{x:m.hx,y:m.hy});
-   continue;
-  }
-
-  if(dist(m,p)>1){
-   let oldX=m.x,oldY=m.y;
-   toward(m,p);
-
-   if(safe(m.x,m.y)){
-    m.x=oldX;
-    m.y=oldY;
-   }
-
-   continue;
-  }
+  if(!p)continue;
 
   const defense=Object.values(p.eq)
    .reduce((a,i)=>a+(items[i]?.def||0),0);
@@ -514,6 +499,48 @@ setInterval(()=>{
   p.mana=Math.min(p.maxMana,p.mana+5);
  }
 },3000);
+
+
+// MOVIMENTACAO INDEPENDENTE DOS MONSTROS
+
+setInterval(()=>{
+
+ const players=Object.values(P);
+
+ for(const m of Object.values(M)){
+
+  const targets=players
+   .filter(p=>!safe(p.x,p.y)&&
+    dist(p,m)<=6&&
+    dist(p,{x:m.hx,y:m.hy})<=12)
+   .sort((a,b)=>dist(a,m)-dist(b,m));
+
+  const p=targets[0];
+
+  if(!p){
+
+   if(m.x!==m.hx||m.y!==m.hy){
+    toward(m,{x:m.hx,y:m.hy});
+   }
+
+   continue;
+  }
+
+  if(dist(m,p)>1){
+
+   const oldX=m.x;
+   const oldY=m.y;
+
+   toward(m,p);
+
+   if(safe(m.x,m.y)){
+    m.x=oldX;
+    m.y=oldY;
+   }
+  }
+ }
+
+},300);
 
 const PORT=process.env.PORT||3000;
 

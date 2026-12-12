@@ -48,6 +48,17 @@ new Phaser.Game(config);
 
 
 function preload(){
+
+ for(const name of [
+  'rat','orc','skeleton','dragon'
+ ]){
+  this.load.spritesheet(
+   'monster_'+name,
+   'assets/monsters/'+name+'.png?v=090',
+   {frameWidth:80,frameHeight:80}
+  );
+ }
+
  for(const cls of [
   'knight','paladin','sorcerer','druid'
  ]){
@@ -106,6 +117,22 @@ function preload(){
 
 
 function create(){
+
+ for(const name of [
+  'rat','orc','skeleton','dragon'
+ ]){
+  this.anims.create({
+   key:'monster_walk_'+name,
+   frames:this.anims.generateFrameNumbers(
+    'monster_'+name,{
+     start:0,end:3
+    }
+   ),
+   frameRate:8,
+   repeat:-1
+  });
+ }
+
  for(const cls of [
   'knight','paladin','sorcerer','druid'
  ]){
@@ -332,7 +359,7 @@ function drawActor(a,p,kind){
 
   if(Date.now()>a.walkUntil){
    a.sprite.stop();
-   a.sprite.setFrame(a.direction*5);
+   a.sprite.setFrame(a.kind==='monster'?0:a.direction*5);
   }
 
   if(p.skull){
@@ -342,58 +369,69 @@ function drawActor(a,p,kind){
    g.fillCircle(14,-16,5);
   }
 
- }else if(p.name==='Rat'){
 
-  g.fillStyle(0x806044);
-  g.fillEllipse(0,5,25,16);
-  g.fillCircle(9,0,7);
-  g.fillCircle(6,-6,4);
-  g.fillStyle(0xff3333);
-  g.fillCircle(12,-2,2);
+ }else if(kind==='monster'){
 
-  g.lineStyle(3,0x9e795e);
-  g.lineBetween(-11,7,-17,13);
+  const name=String(p.name).toLowerCase();
+  const key='monster_'+name;
 
- }else if(p.name==='Orc'){
+  if(!a.sprite){
 
-  g.fillStyle(0x507e32);
-  g.fillRect(-10,-13,20,13);
-  g.fillRect(-15,0,6,12);
-  g.fillRect(9,0,6,12);
-  g.fillStyle(0x63442b);
-  g.fillRect(-12,0,24,15);
+   a.sprite=scene.add.sprite(
+    0,15,key,0
+   );
 
- }else if(p.name==='Skeleton'){
+   a.sprite.setOrigin(.5,1);
+   a.c.addAt(a.sprite,0);
 
-  g.fillStyle(0xe2dfcb);
-  g.fillRect(-9,-14,18,13);
-  g.fillRect(-2,0,4,14);
-  g.fillRect(-10,2,20,3);
-  g.fillRect(-8,7,16,3);
-  g.fillRect(-8,13,5,5);
-  g.fillRect(3,13,5,5);
+   a.lastX=p.x;
+   a.lastY=p.y;
+   a.walkUntil=0;
+  }
 
-  g.fillStyle(0x222222);
-  g.fillRect(-6,-10,4,4);
-  g.fillRect(2,-10,4,4);
+  const dx=p.x-a.lastX;
+  const dy=p.y-a.lastY;
 
- }else{
+  if(dx||dy){
 
-  g.fillStyle(0x234f25);
-  g.fillTriangle(-20,-10,0,5,-20,16);
-  g.fillTriangle(20,-10,0,5,20,16);
+   if(dx){
+    const facesLeft=
+     name==='dragon'||name==='skeleton';
 
-  g.fillStyle(0x478b38);
-  g.fillEllipse(0,5,25,25);
-  g.fillCircle(0,-10,10);
+    a.sprite.setFlipX(
+     facesLeft?dx>0:dx<0
+    );
+   }
 
-  g.fillStyle(0xffbb33);
-  g.fillCircle(-4,-12,2);
-  g.fillCircle(4,-12,2);
+   a.walkUntil=Date.now()+260;
+
+   a.sprite.play(
+    'monster_walk_'+name,true
+   );
+  }
+
+  a.lastX=p.x;
+  a.lastY=p.y;
+
+  if(Date.now()>a.walkUntil){
+   a.sprite.stop();
+   a.sprite.setFrame(0);
+  }
+
+  const heights={
+   rat:26,
+   orc:46,
+   skeleton:46,
+   dragon:64
+  };
+
+  a.barY=10-(heights[name]||46);
+  a.name.setY(a.barY-10);
+
  }
 
  g.fillStyle(0x222222);
- g.fillRect(-15,kind==='player'?-37:-22,30,4);
+ g.fillRect(-15,kind==='player'?-37:(a.barY??-22),30,4);
 
  let ratio=Math.max(0,p.hp/p.maxHp);
 
@@ -402,7 +440,7 @@ function drawActor(a,p,kind){
   ratio>.25?0xffbb33:0xff3333
  );
 
- g.fillRect(-15,kind==='player'?-37:-22,30*ratio,4);
+ g.fillRect(-15,kind==='player'?-37:(a.barY??-22),30*ratio,4);
 
  if(me&&me.target===p.id){
   g.lineStyle(2,0xff2222);
@@ -774,7 +812,7 @@ function update(){
   if(a.sprite && Date.now()>a.walkUntil){
    if(a.sprite.anims.isPlaying){
     a.sprite.stop();
-    a.sprite.setFrame(a.direction*5);
+    a.sprite.setFrame(a.kind==='monster'?0:a.direction*5);
    }
   }
  }
