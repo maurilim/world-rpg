@@ -49,6 +49,18 @@ new Phaser.Game(config);
 
 function preload(){
 
+ this.load.image(
+  'equipment_iron_shield',
+  'assets/characters/shields/iron_shield.png?v=160'
+ );
+
+
+ this.load.image(
+  'weapon_iron_sword',
+  'assets/characters/weapons/iron_sword.png?v=150'
+ );
+
+
  for(const name of [
   'rat','orc','skeleton','dragon'
  ]){
@@ -64,8 +76,14 @@ function preload(){
  ]){
   this.load.spritesheet(
    'char_'+cls,
-   'assets/characters/'+cls+'.png?v=070',
-   {frameWidth:48,frameHeight:48}
+   cls==='knight'?
+    'assets/characters/body/knight_walk.png?v=140':
+    'assets/characters/'+cls+'.png?v=070',
+
+   {
+    frameWidth:cls==='knight'?64:48,
+    frameHeight:cls==='knight'?64:48
+   }
   );
  }
 
@@ -539,6 +557,21 @@ function drawActor(a,p,kind){
    a.sprite.setFrame(a.kind==='monster'?0:a.direction*5);
   }
 
+  // Ajuste visual do novo personagem
+  a.sprite.setScale(cls==='knight'?.85:1);
+
+  a.visibleWeapon=cls==='knight'?
+   p.eq?.weapon:null;
+
+  a.visibleShield=cls==='knight'?
+   p.eq?.shield:null;
+
+  updateShieldVisual(a);
+
+
+  updateEquipmentVisual(a);
+
+
   if(p.skull){
    g.fillStyle(
     p.skull==='red'?0xff2222:0xffffff
@@ -644,7 +677,7 @@ function renderWorld(){
        Math.abs(p.y-me.y)>22))continue;
 
    active.add(p.id);
- 
+
 
    let a=actors.get(p.id);
    const x=p.x*TILE+16;
@@ -983,6 +1016,116 @@ function bindControls(){
  });
 }
 
+function updateEquipmentVisual(a){
+
+ if(a.kind!=='player'||!a.sprite)return;
+
+ if(a.visibleWeapon!=='Sword'){
+  if(a.weaponSprite)
+   a.weaponSprite.setVisible(false);
+  return;
+ }
+
+ if(!a.weaponSprite){
+
+  a.weaponSprite=scene.add.image(
+   0,0,'weapon_iron_sword'
+  );
+
+  a.weaponSprite.setOrigin(.5,.82);
+  a.weaponSprite.setScale(.72);
+
+  a.c.addAt(a.weaponSprite,1);
+ }
+
+ const w=a.weaponSprite;
+ w.setVisible(true);
+
+ const frame=Number(a.sprite.frame.name)||0;
+ const phase=frame%5;
+
+ const swing=[0,-2,1,2,-1][phase];
+
+ const poses=[
+  [-11,-8,-35],
+  [-12,-8,-55],
+  [12,-8,55],
+  [10,-10,25]
+ ];
+
+ const pose=poses[a.direction||0];
+
+ w.setPosition(pose[0],pose[1]+swing);
+ w.setAngle(pose[2]+swing*3);
+
+ const behind=a.direction===3;
+ const index=behind?0:1;
+
+ if(a.c.getIndex(w)!==index)
+  a.c.moveTo(w,index);
+}
+
+function updateShieldVisual(a){
+
+ if(a.kind!=='player'||!a.sprite)return;
+
+ if(a.visibleShield!=='Shield'){
+  if(a.shieldSprite)
+   a.shieldSprite.setVisible(false);
+  return;
+ }
+
+ if(!a.shieldSprite){
+
+  a.shieldSprite=scene.add.image(
+   0,0,'equipment_iron_shield'
+  );
+
+  a.shieldSprite.setOrigin(.5,.5);
+  a.shieldSprite.setScale(.72);
+
+  a.c.addAt(a.shieldSprite,1);
+ }
+
+ const shield=a.shieldSprite;
+
+ shield.setVisible(true);
+
+ const frame=Number(a.sprite.frame.name)||0;
+ const phase=frame%5;
+ const swing=[0,1,-1,-2,1][phase];
+
+ const poses=[
+  [11,-6,0],
+  [7,-7,12],
+  [-7,-7,-12],
+  [-11,-6,0]
+ ];
+
+ const dir=a.direction||0;
+ const pose=poses[dir];
+
+ shield.setPosition(
+  pose[0],pose[1]+swing
+ );
+
+ shield.setAngle(pose[2]);
+
+ const behind=dir===2||dir===3;
+
+ const bodyIndex=a.c.getIndex(a.sprite);
+ const shieldIndex=a.c.getIndex(shield);
+
+ let index=behind?
+  bodyIndex:
+  bodyIndex+1;
+
+ if(shieldIndex<index)index--;
+
+ if(shieldIndex!==index)
+  a.c.moveTo(shield,index);
+}
+
 function update(){
 
  // Profundidade dinamica dos personagens
@@ -1002,6 +1145,13 @@ function update(){
   }
  }
 
+
+ for(const a of actors.values()){
+  if(a.kind==='player'){
+   updateEquipmentVisual(a);
+   updateShieldVisual(a);
+  }
+ }
 
  if(!socket||!socket.connected||
     !me||!me.chosen)return;

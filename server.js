@@ -217,7 +217,7 @@ function attack(p,t,magic=false){
 
 function snapshot(){
  io.emit('world',{
- players:Object.values(P).map(({inv,eq,skills,...p})=>p),
+ players:Object.values(P).map(({inv,skills,...p})=>p),
  monsters:Object.values(M),
  corpses:Object.values(C)
  });
