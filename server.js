@@ -202,6 +202,15 @@ function attack(p,t,magic=false){
  (a,i)=>a+(items[i]?.def||0),0));
  }
 
+ io.emit('combatFX',{
+  sx:p.x,sy:p.y,
+  tx:t.x,ty:t.y,
+  type:magic?'fire':
+   p.cls==='Paladin'?'arrow':
+   p.cls==='Sorcerer'?'arcane':
+   p.cls==='Druid'?'nature':'sword'
+ });
+
  hurt(t,d);
  if(!t.hp)kill(p,t);
 }
@@ -479,6 +488,12 @@ setInterval(()=>{
    roll(1,types[m.name][2])-defense);
 
   if(p.eq.shield)p.skills.Shielding++;
+
+  io.emit('combatFX',{
+   sx:m.x,sy:m.y,
+   tx:p.x,ty:p.y,
+   type:'monster'
+  });
 
   hurt(p,damage);
 

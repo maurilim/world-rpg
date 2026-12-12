@@ -218,6 +218,15 @@ function create(){
 
  socket.on('effect',d=>{
   floating(d.x,d.y,'HEAL','#55ff88');
+  combatBurst(
+   d.x*TILE+16,
+   d.y*TILE+16,
+   0x55ff88,12,22
+  );
+ });
+
+ socket.on('combatFX',d=>{
+  combatVisual(d);
  });
 
  socket.on('disconnect',()=>{
@@ -240,6 +249,174 @@ function create(){
  bindControls();
 }
 
+
+function combatBurst(x,y,color,count=8,radius=18){
+
+ for(let i=0;i<count;i++){
+
+  const angle=i/count*Math.PI*2;
+
+  const particle=scene.add.circle(
+   x,y,2+Math.random()*2,color,.95
+  ).setDepth(10001);
+
+  scene.tweens.add({
+   targets:particle,
+   x:x+Math.cos(angle)*radius,
+   y:y+Math.sin(angle)*radius,
+   alpha:0,
+   scale:0.2,
+   duration:280+Math.random()*180,
+   onComplete:()=>particle.destroy()
+  });
+ }
+}
+
+function combatVisual(d){
+
+ if(!scene)return;
+
+ const sx=d.sx*TILE+16;
+ const sy=d.sy*TILE+16;
+ const tx=d.tx*TILE+16;
+ const ty=d.ty*TILE+16;
+
+ // Nao desenhar efeitos fora da tela
+ const view=scene.cameras.main.worldView;
+
+ if(tx<view.x-64||
+    tx>view.right+64||
+    ty<view.y-64||
+    ty>view.bottom+64)return;
+
+ if(d.type==='sword'||d.type==='monster'){
+
+  const color=d.type==='sword'?
+   0xfff4d6:0xff5544;
+
+  if(d.type==='monster'){
+   combatBurst(tx,ty,0xff5544,3,8);
+   return;
+  }
+
+  const slash=scene.add.graphics();
+  slash.setDepth(10002);
+
+  slash.lineStyle(5,0xc8d8e8,.45);
+  slash.beginPath();
+  slash.arc(0,0,17,-.85,.85);
+  slash.strokePath();
+
+  slash.lineStyle(2,0xffffff,1);
+  slash.beginPath();
+  slash.arc(0,0,17,-.85,.85);
+  slash.strokePath();
+
+  slash.setPosition(tx,ty-5);
+
+  const angle=Math.atan2(ty-sy,tx-sx);
+
+  slash.setRotation(angle-.5);
+
+  scene.tweens.add({
+   targets:slash,
+   rotation:angle+.5,
+   alpha:0,
+   duration:300,
+   onComplete:()=>slash.destroy()
+  });
+
+  combatBurst(tx,ty,color,5,12);
+  return;
+ }
+
+ const colors={
+  arrow:0xffdf91,
+  arcane:0xb579ff,
+  nature:0x65ff8a,
+  fire:0xff651c
+ };
+
+ const color=colors[d.type]||0xffffff;
+
+ const projectile=scene.add.graphics();
+ projectile.setDepth(10001);
+ projectile.setPosition(sx,sy);
+
+ const angle=Math.atan2(ty-sy,tx-sx);
+
+ if(d.type==='arrow'){
+
+  projectile.lineStyle(3,0xc9a46b);
+  projectile.lineBetween(-12,0,7,0);
+
+  projectile.fillStyle(0xe8edf2);
+  projectile.fillTriangle(
+   12,0,4,-4,4,4
+  );
+
+  projectile.fillStyle(0xffe0a0);
+  projectile.fillTriangle(
+   -14,-4,-7,0,-14,4
+  );
+
+ }else{
+
+  projectile.fillStyle(color,.18);
+  projectile.fillCircle(0,0,12);
+
+  projectile.fillStyle(color,.65);
+  projectile.fillCircle(0,0,8);
+
+  projectile.fillStyle(color,1);
+  projectile.fillCircle(0,0,5);
+
+  projectile.fillStyle(0xfff4d6,.95);
+  projectile.fillCircle(2,-2,3);
+ }
+
+ projectile.setRotation(angle);
+
+ const distance=Math.hypot(tx-sx,ty-sy);
+
+ scene.tweens.add({
+  targets:projectile,
+  x:tx,
+  y:ty,
+  duration:Math.max(90,
+   Math.min(420,distance*2)),
+  ease:'Linear',
+
+  onComplete:()=>{
+
+   projectile.destroy();
+
+   combatBurst(
+    tx,ty,color,
+    d.type==='fire'?16:7,
+    d.type==='fire'?30:15
+   );
+
+   if(d.type==='fire'){
+
+    const ring=scene.add.circle(
+     tx,ty,8,0xff651c,.15
+    ).setDepth(10001);
+
+    ring.setStrokeStyle(3,0xffc04a,.9);
+
+    scene.tweens.add({
+     targets:ring,
+     scale:3,
+     alpha:0,
+     duration:350,
+     onComplete:()=>ring.destroy()
+    });
+   }
+  }
+ });
+}
+
 function floating(x,y,value,color){
  const text=scene.add.text(
   x*TILE+16,y*TILE,value,{
@@ -248,7 +425,7 @@ function floating(x,y,value,color){
    stroke:'#000',
    strokeThickness:3
   }
- ).setOrigin(.5).setDepth(100);
+ ).setOrigin(.5).setDepth(10000);
 
  scene.tweens.add({
   targets:text,
@@ -271,7 +448,7 @@ function makeActor(id,kind){
 
  const c=scene.add.container(0,0,[g,name]);
 
- c.setDepth(kind==='corpse'?2:5);
+ c.setDepth(kind==='corpse'?-1:1);
  c.setSize(32,32);
  c.setInteractive();
 
@@ -807,6 +984,14 @@ function bindControls(){
 }
 
 function update(){
+
+ // Profundidade dinamica dos personagens
+ for(const a of actors.values()){
+  if(a.kind!=='corpse'){
+   a.c.setDepth(a.c.y+15);
+  }
+ }
+
 
  for(const a of actors.values()){
   if(a.sprite && Date.now()>a.walkUntil){
